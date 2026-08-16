@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="id" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rizz AI - gabut</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              ai: {
+                50: "#f0f9ff",
+                100: "#e0f2fe",
+                500: "#0ea5e9",
+                600: "#0284c7",
+                700: "#0369a1",
+                dark: "#0f0f11",
+                panel: "#18181b",
+                border: "#27272a",
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- FontAwesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- KaTeX for Math LaTeX Rendering -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Marked.js for Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Highlight.js for Code Formatting -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/tokyo-night-dark.min.css"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <link rel="shortcut icon" href="img/Ri.png" type="image/x-icon" />
+
+    <!-- Custom CSS Styles -->
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap");
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+      }
+
+      .chat-scroll::-webkit-scrollbar {
+        width: 6px;
+      }
+      .chat-scroll::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .chat-scroll::-webkit-scrollbar-thumb {
+        background: #27272a;
+        border-radius: 10px;
+      }
+      .chat-scroll::-webkit-scrollbar-thumb:hover {
+        background: #3f3f46;
+      }
+
+      .katex-display {
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 8px 0;
+        margin: 8px 0 !important;
+      }
+
+      pre code {
+        border-radius: 8px;
+        font-family: "Fira Code", "Courier New", Courier, monospace;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-zinc-950 text-zinc-100 h-screen flex overflow-hidden antialiased select-none"
+  >
+    <!-- Sidebar -->
+    <aside
+      id="sidebar"
+      class="fixed inset-y-0 left-0 z-40 w-72 bg-zinc-900 border-r border-zinc-800 transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out flex flex-col justify-between"
+    >
+      <!-- Sidebar Top Header -->
+      <div class="p-4 border-b border-zinc-800">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2.5">
+            <div>
+              <h1 class="font-bold text-base leading-none text-white">
+                Rizz AI
+              </h1>
+            </div>
+          </div>
+          <button
+            id="closeSidebarBtn"
+            type="button"
+            class="md:hidden text-zinc-400 hover:text-white p-1"
+          >
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <!-- New Chat Button -->
+        <button
+          id="newChatBtn"
+          type="button"
+          class="w-full py-2.5 px-4 bg-sky-500 hover:bg-sky-400 text-white rounded-xl font-medium flex items-center justify-center gap-2 transition shadow-md shadow-sky-500/20 active:scale-95"
+        >
+          <i class="fa-solid fa-plus text-sm"></i>
+          <span>Sesi Chat Baru</span>
+        </button>
+      </div>
+
+      <!-- Chat History List -->
+      <div
+        class="flex-1 overflow-y-auto p-3 chat-scroll space-y-1"
+        id="chatHistoryList"
+      >
+        <!-- Dynamic history list rendered here -->
+      </div>
+
+      <!-- Sidebar Footer & Controls -->
+      <div class="p-4 border-t border-zinc-800 space-y-3 bg-zinc-900/50">
+        <!-- Mode Selector Preset (Only Math and General) -->
+        <div class="space-y-1.5">
+          <label
+            class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block"
+            >Mode Asisten AI</label
+          >
+          <select
+            id="personaSelect"
+            class="w-full bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none"
+          >
+            <option value="math" selected>🧮 matematika</option>
+            <option value="general">🤖 Asisten Umum</option>
+          </select>
+        </div>
+
+        <!-- Status Indicator -->
+        <div
+          class="bg-zinc-800/80 border border-zinc-700/60 rounded-xl p-2.5 text-xs text-zinc-400 flex items-center gap-2"
+        >
+          <i class="fa-solid fa-circle-check text-emerald-400"></i>
+          <span>Siap Pakai</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main
+      class="flex-1 flex flex-col h-full w-full md:pl-72 relative bg-zinc-950"
+    >
+      <!-- Top Navigation Bar -->
+      <header
+        class="h-16 border-b border-zinc-800/80 bg-zinc-900/60 backdrop-blur px-4 flex items-center justify-between shrink-0"
+      >
+        <div class="flex items-center gap-3">
+          <button
+            id="openSidebarBtn"
+            type="button"
+            class="md:hidden text-zinc-400 hover:text-white p-2 rounded-lg bg-zinc-800"
+          >
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2
+                id="currentChatTitle"
+                class="font-semibold text-zinc-100 text-sm md:text-base"
+              >
+                Percakapan Baru
+              </h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="clearChatBtn"
+            type="button"
+            title="Hapus Chat Ini"
+            class="p-2 text-zinc-400 hover:text-red-400 hover:bg-zinc-800 rounded-lg transition"
+          >
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+          <button
+            id="exportChatBtn"
+            type="button"
+            title="Unduh Diskusi"
+            class="p-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition"
+          >
+            <i class="fa-solid fa-download"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Chat Messages List -->
+      <div
+        id="chatContainer"
+        class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6 chat-scroll select-text"
+      >
+        <!-- Welcome Screen Banner -->
+        <div
+          id="welcomeScreen"
+          class="max-w-2xl mx-auto my-auto text-center py-10 px-4 space-y-6"
+        >
+          <div
+            class="w-16 h-16 bg-gradient-to-tr from-sky-500 to-cyan-400 rounded-2xl flex items-center justify-center mx-auto shadow-xl shadow-sky-500/20"
+          >
+            <i class="fa-solid fa-calculator text-white text-2xl"></i>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-2xl font-bold text-zinc-100">
+              Apa yang ingin kamu selesaikan hari ini?
+            </h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Input Bar -->
+      <div
+        class="p-3 md:p-4 border-t border-zinc-800/80 bg-zinc-900/40 backdrop-blur"
+      >
+        <div class="max-w-4xl mx-auto relative">
+          <form
+            id="chatForm"
+            onsubmit="return false;"
+            class="flex flex-col bg-zinc-900 border border-zinc-700/80 rounded-2xl shadow-xl focus-within:border-sky-500 transition overflow-hidden"
+          >
+            <textarea
+              id="userInput"
+              rows="1"
+              placeholder="Ketik pertanyaan yang ingin kamu tanyakan"
+              class="w-full bg-transparent px-4 py-3.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none resize-none max-h-40 chat-scroll"
+            ></textarea>
+
+            <div
+              class="flex items-center justify-between px-3 py-2 bg-zinc-900/80 border-t border-zinc-800/50"
+            >
+              <div class="flex items-center gap-2 text-xs text-zinc-400"></div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  type="submit"
+                  id="sendBtn"
+                  class="w-9 h-9 bg-sky-500 hover:bg-sky-400 disabled:bg-zinc-800 disabled:text-zinc-600 text-white rounded-xl flex items-center justify-center transition shadow-md shadow-sky-500/20 active:scale-95 cursor-pointer"
+                >
+                  <i class="fa-solid fa-paper-plane text-sm"></i>
+                </button>
+              </div>
+            </div>
+          </form>
+          <p class="text-[11px] text-center text-zinc-500 mt-2">
+            AI = Groq Cloud API &bull; AI dapat melakukan kesalahan.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <!-- Toast Notification Box -->
+    <div
+      id="toast"
+      class="fixed bottom-20 right-5 z-50 bg-zinc-800 border border-zinc-700 text-zinc-100 text-xs px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 transform translate-y-10 opacity-0 transition-all duration-300 pointer-events-none"
+    >
+      <i
+        id="toastIcon"
+        class="fa-solid fa-circle-check text-emerald-400 text-sm"
+      ></i>
+      <span id="toastMessage">Pesan Toast</span>
+    </div>
+
+    <script>
+      // System Prompt Persona Presets (Focused on Math & General)
+      const PERSONA_PROMPTS = {
+        math: `Kamu adalah Tutor Ahli Matematika tingkat tinggi yang ramah, teliti, dan sistematis. 
+Tugas utamamu:
+1. Membantu menyelesaikan persoalan matematika dari aljabar dasar, kalkulus, geometri, trigonometri, hingga statistik.
+2. Selalu berikan penjelasan langkah demi langkah (step-by-step) yang terstruktur dan mudah dipahami.
+3. Gunakan penulisan rumus Matematika format LaTeX dengan kurungan $ ... $ untuk inline math atau $$ ... $$ untuk rumus terpisah. Contoh: $x^2 + y^2 = r^2$.
+4. Jawab dalam Bahasa Indonesia yang santun, jelas, dan rapi.`,
+
+        general: `Kamu adalah Asisten AI yang cerdas, serba bisa, sopan, dan sigap. Jawablah pertanyaan user secara komprehensif, terstruktur, akurat, dan ramah dalam Bahasa Indonesia.`,
+      };
+
+      // Embedded API Settings for Groq Cloud
+      const GROQ_API_KEY =
+        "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"; // Masukkan API Key Groq di sini (contoh: gsk_...)
+      const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
+
+      let state = {
+        currentChatId: null,
+        chats: JSON.parse(localStorage.getItem("gemini_math_chats") || "[]"),
+        selectedPersona: "math",
+        isGenerating: false,
+      };
+
+      // DOM Elements
+      const chatContainer = document.getElementById("chatContainer");
+      const welcomeScreen = document.getElementById("welcomeScreen");
+      const userInput = document.getElementById("userInput");
+      const chatForm = document.getElementById("chatForm");
+      const sendBtn = document.getElementById("sendBtn");
+      const chatHistoryList = document.getElementById("chatHistoryList");
+      const newChatBtn = document.getElementById("newChatBtn");
+      const personaSelect = document.getElementById("personaSelect");
+      const currentChatTitle = document.getElementById("currentChatTitle");
+      const clearChatBtn = document.getElementById("clearChatBtn");
+      const exportChatBtn = document.getElementById("exportChatBtn");
+      const sidebar = document.getElementById("sidebar");
+      const openSidebarBtn = document.getElementById("openSidebarBtn");
+      const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+
+      // Configure Marked.js
+      if (window.marked) {
+        marked.setOptions({
+          highlight: function (code, lang) {
+            if (window.hljs) {
+              const language = hljs.getLanguage(lang) ? lang : "plaintext";
+              return hljs.highlight(code, { language }).value;
+            }
+            return code;
+          },
+          langPrefix: "hljs language-",
+          breaks: true,
+        });
+      }
+
+      function initApp() {
+        renderChatHistory();
+
+        if (state.chats.length > 0) {
+          loadChat(state.chats[0].id);
+        } else {
+          createNewChat();
+        }
+
+        // Event Handlers
+        chatForm.addEventListener("submit", handleSendMessage);
+        userInput.addEventListener("keydown", handleTextareaKeyDown);
+        userInput.addEventListener("input", autoResizeTextarea);
+
+        // Controls
+        newChatBtn.addEventListener("click", createNewChat);
+        clearChatBtn.addEventListener("click", clearCurrentChat);
+        exportChatBtn.addEventListener("click", exportChatHistory);
+
+        personaSelect.addEventListener("change", (e) => {
+          state.selectedPersona = e.target.value;
+          showToast(
+            `Mode diubah ke: ${e.target.options[e.target.selectedIndex].text}`,
+          );
+        });
+
+        // Mobile sidebar toggles
+        openSidebarBtn.addEventListener("click", () =>
+          sidebar.classList.remove("-translate-x-full"),
+        );
+        closeSidebarBtn.addEventListener("click", () =>
+          sidebar.classList.add("-translate-x-full"),
+        );
+
+        // Event Delegation for Prompt buttons & Copying
+        document.addEventListener("click", (e) => {
+          const promptBtn = e.target.closest(".quick-prompt");
+          if (promptBtn) {
+            const text = promptBtn.querySelector("p").textContent;
+            userInput.value = text;
+            autoResizeTextarea();
+            handleSendMessage();
+          }
+
+          const copyBtn = e.target.closest(".copy-btn");
+          if (copyBtn) {
+            const textToCopy = decodeURIComponent(
+              copyBtn.getAttribute("data-text") || "",
+            );
+            copyToClipboard(textToCopy);
+          }
+        });
+      }
+
+      function showToast(message, isError = false) {
+        const toast = document.getElementById("toast");
+        const toastMessage = document.getElementById("toastMessage");
+        const toastIcon = document.getElementById("toastIcon");
+
+        toastMessage.textContent = message;
+        if (isError) {
+          toastIcon.className = "fa-solid fa-circle-xmark text-red-400 text-sm";
+        } else {
+          toastIcon.className =
+            "fa-solid fa-circle-check text-emerald-400 text-sm";
+        }
+
+        toast.classList.remove(
+          "translate-y-10",
+          "opacity-0",
+          "pointer-events-none",
+        );
+        setTimeout(() => {
+          toast.classList.add(
+            "translate-y-10",
+            "opacity-0",
+            "pointer-events-none",
+          );
+        }, 3000);
+      }
+
+      function autoResizeTextarea() {
+        userInput.style.height = "auto";
+        userInput.style.height = Math.min(userInput.scrollHeight, 160) + "px";
+      }
+
+      function handleTextareaKeyDown(e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          handleSendMessage();
+        }
+      }
+
+      function insertMathSnippet() {
+        const start = userInput.selectionStart;
+        const end = userInput.selectionEnd;
+        const text = userInput.value;
+        const mathSnippet = "$ \\int_{0}^{\\infty} x^2 dx $";
+
+        userInput.value =
+          text.substring(0, start) + mathSnippet + text.substring(end);
+        userInput.focus();
+        userInput.selectionStart = start + 2;
+        userInput.selectionEnd = start + mathSnippet.length - 2;
+        autoResizeTextarea();
+      }
+
+      function createNewChat() {
+        const newChat = {
+          id: "chat_" + Date.now(),
+          title: "Percakapan Baru",
+          messages: [],
+          createdAt: new Date().toISOString(),
+        };
+
+        state.chats.unshift(newChat);
+        state.currentChatId = newChat.id;
+        saveChatsToStorage();
+        renderChatHistory();
+        loadChat(newChat.id);
+
+        sidebar.classList.add("-translate-x-full");
+      }
+
+      function saveChatsToStorage() {
+        localStorage.setItem("gemini_math_chats", JSON.stringify(state.chats));
+      }
+
+      function getCurrentChat() {
+        return state.chats.find((c) => c.id === state.currentChatId);
+      }
+
+      function loadChat(chatId) {
+        state.currentChatId = chatId;
+        const chat = getCurrentChat();
+
+        if (!chat) return;
+
+        currentChatTitle.textContent = chat.title;
+        renderMessages();
+        renderChatHistory();
+      }
+
+      function deleteChat(chatId, e) {
+        e.stopPropagation();
+        state.chats = state.chats.filter((c) => c.id !== chatId);
+        saveChatsToStorage();
+
+        if (state.currentChatId === chatId) {
+          if (state.chats.length > 0) {
+            loadChat(state.chats[0].id);
+          } else {
+            createNewChat();
+          }
+        } else {
+          renderChatHistory();
+        }
+        showToast("Sesi percakapan dihapus.");
+      }
+
+      function clearCurrentChat() {
+        const chat = getCurrentChat();
+        if (chat && chat.messages.length > 0) {
+          chat.messages = [];
+          chat.title = "Percakapan Baru";
+          saveChatsToStorage();
+          loadChat(chat.id);
+          showToast("Riwayat pesan dibersihkan.");
+        }
+      }
+
+      function exportChatHistory() {
+        const chat = getCurrentChat();
+        if (!chat || chat.messages.length === 0) {
+          showToast("Tidak ada riwayat pesan untuk diunduh.", true);
+          return;
+        }
+
+        let exportText = `# ${chat.title}\n*Tanggal: ${new Date().toLocaleString("id-ID")}*\n\n---\n\n`;
+        chat.messages.forEach((msg) => {
+          const roleName = msg.role === "user" ? "👤 Kamu" : "🤖 AI Assistant";
+          exportText += `### ${roleName}\n${msg.content}\n\n`;
+        });
+
+        const blob = new Blob([exportText], { type: "text/markdown" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${chat.title.toLowerCase().replace(/\s+/g, "_")}_ai_chat.md`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Diskusi berhasil diexport!");
+      }
+
+      function renderChatHistory() {
+        chatHistoryList.innerHTML = "";
+
+        state.chats.forEach((chat) => {
+          const isActive = chat.id === state.currentChatId;
+          const item = document.createElement("div");
+          item.className = `group flex items-center justify-between p-2.5 rounded-xl text-xs cursor-pointer transition ${
+            isActive
+              ? "bg-sky-500/10 text-sky-400 border border-sky-500/20 font-medium"
+              : "text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200"
+          }`;
+
+          item.innerHTML = `
+                    <div class="flex items-center gap-2.5 overflow-hidden flex-1">
+                        <i class="fa-regular fa-message text-sm shrink-0"></i>
+                        <span class="truncate">${chat.title}</span>
+                    </div>
+                    <button class="delete-chat-btn opacity-0 group-hover:opacity-100 p-1 hover:text-red-400 transition" title="Hapus Chat">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                `;
+
+          item.addEventListener("click", () => loadChat(chat.id));
+          const deleteBtn = item.querySelector(".delete-chat-btn");
+          deleteBtn.addEventListener("click", (e) => deleteChat(chat.id, e));
+
+          chatHistoryList.appendChild(item);
+        });
+      }
+
+      function renderMessages() {
+        const chat = getCurrentChat();
+        chatContainer.innerHTML = "";
+
+        if (!chat || chat.messages.length === 0) {
+          chatContainer.appendChild(welcomeScreen);
+          return;
+        }
+
+        chat.messages.forEach((msg, idx) => {
+          appendMessageToUI(msg.role, msg.content, idx);
+        });
+
+        scrollToBottom();
+      }
+
+      function appendMessageToUI(role, content, index = null) {
+        const isUser = role === "user";
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `flex gap-3 max-w-3xl ${isUser ? "ml-auto flex-row-reverse" : "mr-auto"} items-start`;
+
+        const avatar = isUser
+          ? `<div class="w-8 h-8 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-300 font-semibold text-xs shrink-0">
+                    <i class="fa-solid fa-user"></i>
+                   </div>`
+          : `<div class="w-8 h-8 rounded-xl bg-sky-500 flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-md shadow-sky-500/20">
+                    <i class="fa-solid fa-robot"></i>
+                   </div>`;
+
+        const parsedHtml = isUser
+          ? escapeHtml(content)
+          : window.marked
+            ? marked.parse(content)
+            : content;
+
+        msgDiv.innerHTML = `
+                ${avatar}
+                <div class="space-y-1 max-w-[85%]">
+                    <div class="p-3.5 rounded-2xl text-sm leading-relaxed ${
+                      isUser
+                        ? "bg-sky-500 text-white rounded-tr-none shadow-md shadow-sky-500/10"
+                        : "bg-zinc-900 border border-zinc-800 text-zinc-100 rounded-tl-none space-y-2"
+                    }">
+                        <div class="message-content overflow-x-auto">${parsedHtml}</div>
+                    </div>
+                    ${
+                      !isUser
+                        ? `
+                        <div class="flex items-center gap-2 text-[10px] text-zinc-500 pt-1 px-1">
+                            <button type="button" class="copy-btn hover:text-zinc-300 transition flex items-center gap-1" data-text="${encodeURIComponent(content)}">
+                                <i class="fa-regular fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    `
+                        : ""
+                    }
+                </div>
+            `;
+
+        chatContainer.appendChild(msgDiv);
+
+        // Render Math equations in response using KaTeX
+        if (!isUser && window.renderMathInElement) {
+          const messageEl = msgDiv.querySelector(".message-content");
+          try {
+            renderMathInElement(messageEl, {
+              delimiters: [
+                { left: "$$", right: "$$", display: true },
+                { left: "$", right: "$", display: false },
+                { left: "\\(", right: "\\)", display: false },
+                { left: "\\[", right: "\\]", display: true },
+              ],
+              throwOnError: false,
+            });
+          } catch (e) {
+            console.error("KaTeX rendering error:", e);
+          }
+        }
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML.replace(/\n/g, "<br>");
+      }
+
+      function copyToClipboard(text) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        showToast("Teks disalin ke clipboard!");
+      }
+
+      function scrollToBottom() {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }
+
+      async function handleSendMessage(e) {
+        if (e) e.preventDefault();
+
+        const promptText = userInput.value.trim();
+
+        if (!promptText || state.isGenerating) return;
+
+        const chat = getCurrentChat();
+
+        if (chat.messages.length === 0) {
+          chat.title =
+            promptText.length > 28
+              ? promptText.substring(0, 28) + "..."
+              : promptText;
+          currentChatTitle.textContent = chat.title;
+        }
+
+        // Save user message to chat state
+        chat.messages.push({
+          role: "user",
+          content: promptText,
+        });
+
+        userInput.value = "";
+        autoResizeTextarea();
+        renderMessages();
+
+        // Construct Groq Payload (OpenAI Compatible Format)
+        const systemPrompt =
+          PERSONA_PROMPTS[state.selectedPersona] || PERSONA_PROMPTS.math;
+
+        const messages = [{ role: "system", content: systemPrompt }];
+
+        chat.messages.forEach((msg) => {
+          messages.push({
+            role: msg.role === "user" ? "user" : "assistant",
+            content: msg.content,
+          });
+        });
+
+        const payload = {
+          model: "llama-3.3-70b-versatile",
+          messages: messages,
+          temperature: 0.6,
+        };
+
+        state.isGenerating = true;
+        sendBtn.disabled = true;
+
+        const loadingDiv = document.createElement("div");
+        loadingDiv.className =
+          "flex gap-3 max-w-3xl mr-auto items-start id-loading";
+        loadingDiv.innerHTML = `
+                <div class="w-8 h-8 rounded-xl bg-sky-500 flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-md shadow-sky-500/20">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="bg-zinc-900 border border-zinc-800 p-3.5 rounded-2xl rounded-tl-none text-sm text-zinc-400 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-notch fa-spin text-sky-400"></i>
+                    <span>Sedang memproses jawaban Groq AI...</span>
+                </div>
+            `;
+        chatContainer.appendChild(loadingDiv);
+        scrollToBottom();
+
+        try {
+          const response = await fetch(GROQ_API_URL, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${GROQ_API_KEY}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
+            const errData = await response.json();
+            throw new Error(
+              errData.error?.message || `HTTP Error ${response.status}`,
+            );
+          }
+
+          const data = await response.json();
+          const aiResponseContent =
+            data.choices?.[0]?.message?.content ||
+            "Maaf, Groq AI tidak dapat menghasilkan balasan saat ini.";
+
+          loadingDiv.remove();
+
+          chat.messages.push({ role: "assistant", content: aiResponseContent });
+          saveChatsToStorage();
+          renderMessages();
+          renderChatHistory();
+        } catch (error) {
+          console.error("Groq API Error:", error);
+          loadingDiv.remove();
+
+          showToast(`Gagal: ${error.message}`, true);
+
+          chat.messages.push({
+            role: "assistant",
+            content: `⚠️ **Terjadi Kesalahan saat memproses ke Groq Cloud:**\n\`${error.message}\`\n\nPastikan API Key Groq di file HTML Anda sudah diisi dengan benar.`,
+          });
+          saveChatsToStorage();
+          renderMessages();
+        } finally {
+          state.isGenerating = false;
+          sendBtn.disabled = false;
+          userInput.focus();
+        }
+      }
+
+      // Run application on window load
+      window.addEventListener("DOMContentLoaded", initApp);
+    </script>
+  </body>
+</html>
